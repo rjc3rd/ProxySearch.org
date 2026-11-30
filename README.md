@@ -1,10 +1,24 @@
 # ProxySearch
 
-Live at [proxysearch.org](https://proxysearch.org).
+> **This project has ended.** The website at proxysearch.org was taken offline on November 30, 2026,
+> and the code is no longer maintained. It stays here for reference under its license.
 
-ProxySearch is a privacy-respecting search page that works without JavaScript. You search on
-ProxySearch, ProxySearch asks the search engine on your behalf, and you get the results back
-without the search engine's tracking, ads or cookies in your browser.
+## Why it ended
+
+By late 2026, every search engine that ProxySearch could ask except Bing refused its requests. Bing
+kept answering, but often not usefully: for a question such as "why have my chickens stopped laying
+eggs", it returned pages about only one of the words (for example, dictionary entries for "why"),
+while the same question typed into Bing in an ordinary browser gave good, relevant results. The
+difference followed the way the requests were made, not the address they came from, so moving the
+site to another server would not have helped. A search page that gives useless answers to everyday
+questions is not worth running, so the site was shut down.
+
+## What it was
+
+ProxySearch was a privacy-respecting search page that worked without JavaScript. You searched on
+ProxySearch, ProxySearch asked the search engine on your behalf, and you got the results back
+without the search engine's tracking, ads or cookies in your browser. The rest of this README
+describes the code as it was at the end.
 
 The project started as a fork of [Ahwxorg/LibreY](https://github.com/Ahwxorg/LibreY), and full
 credit goes to that project and its contributors for the foundation. It has since been rewritten
@@ -90,9 +104,9 @@ the site rather than loaded from another server.
 
 ## Maintenance
 
-The site was first built in 2022 and then left untouched for a couple of years. It is now
-maintained with [Claude Code](https://claude.com/claude-code), which does the bug fixes,
-redesigns and deploys.
+The site was first built in 2022 and then left untouched for a couple of years. In its final
+months it was maintained with [Claude Code](https://claude.com/claude-code), which did the bug
+fixes, redesigns and deploys. Maintenance ended with the project in November 2026.
 
 ## License
 

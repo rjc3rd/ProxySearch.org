@@ -2,8 +2,6 @@
 
 Live at [proxysearch.org](https://proxysearch.org).
 
-Last verified working by Claude: **November 30, 2026, at 11:32 a.m. Central Time**. Every morning, Claude runs a real search through the live site and updates this line when Bing answers.
-
 ProxySearch is a privacy-respecting search page that works without JavaScript. You search on
 ProxySearch, ProxySearch asks the search engine on your behalf, and you get the results back
 without the search engine's tracking, ads or cookies in your browser.

@@ -3,30 +3,11 @@
         public function get_request_url() {
             $query_encoded = str_replace("%22", "\"", urlencode($this->query));
 
-            $results_language = $this->opts->language;
-            $number_of_results = $this->opts->number_of_results;
+            // Bing ignores its page option for these requests, so there is only one page.
+            $random = strtoupper(bin2hex(random_bytes(16)));
 
-            // NOTE Page(0,1)=1, Page(2)=9, Page(3+)=23..37..51..
-            if ($this->page <= 1)
-                $page = 1;
-            elseif($this->page == 2)
-                $page = 9;
-            else
-                $page = 9 + (($this->page - 2) * 14);
-            $url = "https://www.bing.com/search?q=$query_encoded&first=$page&rdr=1";
-
-            $randomBytes = strtoupper(bin2hex(random_bytes(16)));
-            $url = "https://www.bing.com/search?q=$query_encoded&first=$page&rdr=1&rdrig=$randomBytes";
-
-            if (!is_null($results_language))
-                $url .= "&srchlang=$results_language";
-
-            // SafeSearch is mandatory here, not a visitor toggle. "strict"
-            // filters explicit text/images/video; "demote" (the old value
-            // here) only deprioritizes them in ranking, doesn't filter them.
-            $url .= "&adlt=strict";
-
-            return $url;
+            // SafeSearch is always strict. It is not a visitor setting.
+            return "https://www.bing.com/search?q=$query_encoded&rdr=1&rdrig=$random&adlt=strict";
         }
 
         public function parse_results($response) {
@@ -73,7 +54,8 @@
                 if (str_starts_with($url, "a1")) 
                   continue; // It's probably a Bing-relative link such as for video, skip it. 
 
-                if (!empty($results) && array_key_exists("url", $results) && end($results)["url"] == $url->textContent)
+                // Skip a link Bing lists twice in a row.
+                if (!empty($results) && end($results)["url"] == htmlspecialchars($url))
                     continue;
 
                 $title = $xpath->evaluate("./h2/a", $result)[0];

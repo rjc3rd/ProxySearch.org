@@ -1,7 +1,7 @@
 <?php
 
     function check_for_special_search($query) {
-        if (isset($_COOKIE["disable_special"]))
+        if (isset($_COOKIE["disable_special"]) || (int) ($_REQUEST["ns"] ?? 0) == 1)
             return 0;
 
          $query_lower = strtolower($query);

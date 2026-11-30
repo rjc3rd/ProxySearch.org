@@ -1,26 +1,16 @@
 <?php
-    function get_engines() {
-        return array("duckduckgo", "bing", "yahoo");
-    }
+    require_once "engines/text/bing.php";
 
+    // Web search: every query goes to Bing. DuckDuckGo and Yahoo were removed
+    // on Nov 30, 2026 because both block automated searches.
     class TextSearch extends EngineRequest {
-        protected $cache_key, $engine, $engines, $engine_request, $special_request, $auto_mode;
-        public function __construct($opts, $mh) {
-            $this->engines = get_engines();
-            shuffle($this->engines);
+        protected $cache_key, $engine_request, $special_request;
 
+        public function __construct($opts, $mh) {
             $this->query = $opts->query;
             $this->cache_key = "text:" . $this->query . "p" . $opts->page . "l" . $opts->language;
-
             $this->page = $opts->page;
             $this->opts = $opts;
-
-            $this->engine = $opts->engine;
-            // Only fall back to another engine on a failed fetch when the
-            // visitor asked for "auto" -- an explicitly-picked engine (e.g.
-            // engine=bing) should stay that engine even if it comes back
-            // empty, not get silently swapped for a different one.
-            $this->auto_mode = ($this->engine == "auto");
 
             $query_parts = explode(" ", $this->query);
             $last_word_query = end($query_parts);
@@ -30,56 +20,10 @@
             if (has_cached_results($this->cache_key))
                 return;
 
-            if ($this->engine == "auto")
-                $this->engine = $this->select_engine();
-
-            // no engine was selected
-            if (is_null($this->engine))
-                return;
-
-            // this only happens if a specific engine was selected, not if auto is used
-            if (has_cooldown($this->engine, $this->opts->cooldowns))
-                return;
-
-            $this->engine_request = $this->get_engine_request($this->engine, $opts, $mh);
-
-            if (is_null($this->engine_request))
-                return;
+            $this->engine_request = new BingSearchRequest($opts, $mh);
 
             require_once "engines/special/special.php";
             $this->special_request = get_special_search_request($opts, $mh);
-        }
-        private function select_engine() {
-            if (sizeof($this->engines) == 0)
-                return null;
-
-            $engine = array_pop($this->engines);
-
-            // if this engine is on cooldown, try again
-            if (!has_cooldown($engine, $this->opts->cooldowns))
-                return $engine;
-
-            return $this->select_engine();
-        }
-
-        private function get_engine_request($engine, $opts, $mh) {
-            if ($engine == "duckduckgo") {
-                require_once "engines/text/duckduckgo.php";
-                return new DuckDuckGoRequest($opts, $mh);
-            }
-
-            if ($engine == "bing") {
-                require_once "engines/text/bing.php";
-                return new BingSearchRequest($opts, $mh);
-            }
-
-            if ($engine == "yahoo") {
-                require_once "engines/text/yahoo.php";
-                return new YahooSearchRequest($opts, $mh);
-            }
-
-            // if an invalid engine is selected, don't give any results
-            return null;
         }
 
         public function parse_results($response) {
@@ -91,44 +35,14 @@
 
             $results = $this->engine_request->get_results();
 
-            // select_engine() only avoids an engine already known to be on
-            // cooldown -- it can still hand back one whose actual scrape
-            // fails this request (blocked, markup change, transient
-            // network blip). Previously that meant giving up immediately
-            // and returning empty for the whole request, i.e. exactly the
-            // "sometimes blank, not sure which engine" bug: whichever
-            // engine auto happened to shuffle up front, with no fallback.
-            // Retry against the other non-cooled-down engines, synchronously,
-            // before giving up -- bounded by the 2 engines left to try.
-            while ($this->auto_mode && empty($results) && !empty($this->engines)) {
-                set_cooldown($this->engine, ($this->opts->request_cooldown ?? "1") * 60, $this->opts->cooldowns);
-
-                $this->engine = $this->select_engine();
-                if (is_null($this->engine))
-                    break;
-
-                // No $mh here -- this is a synchronous retry outside the
-                // original curl_multi batch, not another parallel handle.
-                $this->engine_request = $this->get_engine_request($this->engine, $this->opts, null);
-                if (is_null($this->engine_request))
-                    break;
-
-                $results = $this->engine_request->get_results();
-            }
-
-            if (empty($results)) {
-                set_cooldown($this->engine, ($this->opts->request_cooldown ?? "1") * 60, $this->opts->cooldowns);
-            } else {
-                if ($this->special_request) {
-                    $special_result = $this->special_request->get_results();
-
-                    if ($special_result)
-                        $results = array_merge(array($special_result), $results);
-                }
+            if (!empty($results) && $this->special_request) {
+                $special_result = $this->special_request->get_results();
+                if ($special_result)
+                    $results = array_merge(array($special_result), $results);
             }
 
             if (!empty($results)) {
-                $results["results_source"] = parse_url($this->engine_request->url)["host"];
+                $results["results_source"] = "www.bing.com";
                 store_cached_results($this->cache_key, $results, $this->opts->cache_time * 60);
             }
 
@@ -138,7 +52,7 @@
         public static function print_results($results, $opts)  {
 
             if (empty($results)) {
-                echo "<div class=\"max-w-2xl\"><p class=\"text-zinc-500 dark:text-zinc-400\">An error occured fetching results</p></div>";
+                echo "<div class=\"max-w-2xl\"><p class=\"text-zinc-500 dark:text-zinc-400\">An error occurred while fetching results.</p></div>";
                 return;
             }
 
@@ -153,7 +67,7 @@
                 $didyoumean = $special["did_you_mean"];
                 $new_url = "/search.php?q="  . urlencode($didyoumean);
                 echo "<p class=\"mb-4 text-sm text-zinc-500 dark:text-zinc-400\">Did you mean ";
-                echo "<a class=\"text-accent-600 hover:underline dark:text-accent-400\" href=\"$new_url\">$didyoumean</a>";
+                echo "<a class=\"text-accent-600 hover:underline dark:text-accent-400\" href=\"" . htmlspecialchars($new_url) . "\">" . htmlspecialchars($didyoumean) . "</a>";
                 echo "?</p>";
             }
 
@@ -168,7 +82,7 @@
                 }
                 echo "<p class=\"text-zinc-700 dark:text-zinc-300\">$response</p>";
                 if ($source) {
-                    $source = check_for_privacy_frontend($source, $opts);
+                    $source = htmlspecialchars(check_for_privacy_frontend($source, $opts));
                     echo "<a class=\"mt-2 block truncate text-accent-600 hover:underline dark:text-accent-400\" href=\"$source\" rel=\"noreferer noopener\" target=\"_blank\">$source</a>";
                 }
                 echo "</div>";

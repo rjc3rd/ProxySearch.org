@@ -1,5 +1,6 @@
 <?php require_once "locale/localization.php";
-      $GLOBALS["opts"] = require_once "config.php";
+      if (!is_object($GLOBALS["opts"] ?? null))
+          $GLOBALS["opts"] = require "config.php";
 
       // Each page sets $page_noindex = true before including this file if it
       // shouldn't be indexed at all (Settings, API docs) -- everything else

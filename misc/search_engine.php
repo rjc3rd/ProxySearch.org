@@ -1,5 +1,5 @@
 <?php
-    require_once "misc/cooldowns.php";
+    require_once "misc/cache.php";
     abstract class EngineRequest {
         protected $url, $query, $page, $opts, $mh, $ch;
 
@@ -72,7 +72,6 @@
         if (isset($opts->bittorent_trackers))
             $opts->bittorrent_trackers = $opts->bittorent_trackers;
 
-        $opts->request_cooldown ??= 25;
         $opts->cache_time ??= 25;
 
         $opts->query = trim($_REQUEST["q"] ?? "");
@@ -86,9 +85,7 @@
 
         $opts->disable_frontends = (int) ($_REQUEST["nf"] ?? 0) == 1 || isset($_COOKIE["disable_frontends"]);
 
-        $opts->language = $_REQUEST["lang"] ?? trim(htmlspecialchars($_COOKIE["language"] ?? $opts->language ?? "en"));
-
-        $opts->number_of_results ??= trim(htmlspecialchars($_COOKIE["number_of_results"]));
+        $opts->language ??= "en"; // used only for the Wikipedia box
 
         foreach (array_keys($opts->frontends ?? array()) as $frontend) {
             $opts->frontends[$frontend]["instance_url"] = $_COOKIE[$frontend] ?? $opts->frontends[$frontend]["instance_url"];
@@ -96,7 +93,6 @@
 
         $opts->curl_settings[CURLOPT_FOLLOWLOCATION] ??= true;
 
-        $opts->engine = $_REQUEST["engine"] ?? $_COOKIE["engine"] ?? $opts->preferred_engines["text"] ?? "auto";
 
         return $opts;
     }
@@ -111,7 +107,6 @@
         $params .= "&safe=" . ($opts->safe_search ? 1 : 0);
         $params .= "&nf=" . ($opts->disable_frontends ? 1 : 0);
         $params .= "&ns=" . ($opts->disable_special ? 1 : 0);
-        $params .= "&engine=" . ($opts->engine ?? "auto");
 
         return $params;
     }
@@ -128,13 +123,6 @@
                 require_once "engines/bittorrent/merge.php";
                 return new TorrentSearch($opts, $mh);
 
-            case 2:
-                if ($opts->disable_hidden_service_search) {
-                    echo "<p class=\"text-zinc-500 dark:text-zinc-400\">" . TEXTS["feature_disabled"] . "</p>";
-                    break;
-                }
-                require_once "engines/ahmia/hidden_service.php";
-                return new TorSearch($opts, $mh);
 
             case 3:
                 require_once "engines/maps/openstreetmap.php";
@@ -147,7 +135,6 @@
     }
 
     function fetch_search_results($opts, $do_print) {
-        $opts->cooldowns = load_cooldowns();
 
         $start_time = microtime(true);
         $mh = curl_multi_init();
@@ -163,7 +150,7 @@
 
         // Used to also bail out here on empty($results) -- meant printing
         // nothing at all for that case, but print_results() already has its
-        // own "An error occured fetching results" branch for exactly this,
+        // own "An error occurred while fetching results." branch for exactly this,
         // which this early return made permanently unreachable. That's the
         // silent-blank-page bug: a failed fetch showed nothing at all
         // instead of that message.

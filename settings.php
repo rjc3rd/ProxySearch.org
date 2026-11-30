@@ -1,35 +1,30 @@
 <?php
         require_once "misc/search_engine.php";
 
-        // Reset all cookies when resetting, or before saving new cookies
-	if (isset($_REQUEST["reset"])) {
-            if (isset($_SERVER["HTTP_COOKIE"])) {
-                $cookies = explode(";", $_SERVER["HTTP_COOKIE"]);
-                foreach($cookies as $cookie) {
-                    $parts = explode("=", $cookie);
-                    $name = trim($parts[0]);
+        $opts = load_opts();
+        $cookie_options = array(
+            "expires" => time() + (86400 * 90), // 90 days
+            "path" => "/",
+            "secure" => true,
+            "httponly" => true,
+            "samesite" => "Strict"
+        );
+        $setting_names = array_merge(array("disable_special", "disable_frontends"), array_keys($opts->frontends));
 
-                    $domain = parse_url($_SERVER['SERVER_NAME']);
-
-                    setcookie($name, "", time() - 1000);
-                }
-            }
+        // Reset clears every setting; Save first clears them, then stores the new values.
+        if (isset($_REQUEST["reset"]) || isset($_REQUEST["save"])) {
+            foreach ($_COOKIE as $name => $value)
+                setcookie($name, "", array_merge($cookie_options, array("expires" => time() - 1000)));
         }
 
         if (isset($_REQUEST["save"])) {
-            foreach($_POST as $key=>$value) {
-                if (!empty($value)) {
-                    setcookie($key, $value, [
-                        "expires" => time() + (86400 * 90), // Sets cookie to expire in 90 days
-                        "path" => "/",
-                        "domain" => "$domain",
-                        "secure" => true,       // Ensure cookies are only sent over HTTPS
-                        "httponly" => true,     // Prevent client-side JavaScript access to cookies
-                        "samesite" => "Strict"  // Strict SameSite policy for better protection against CSRF attacks
-                    ]);
-                } else {
-                    setcookie($key, "", time() - 1000);
-                }
+            foreach ($setting_names as $name) {
+                $value = trim($_POST[$name] ?? "");
+                // A front end address must be a plain web address.
+                if (array_key_exists($name, $opts->frontends) && !preg_match('#^https?://[^\s"\'<>]+$#', $value))
+                    $value = "";
+                if ($value !== "")
+                    setcookie($name, rtrim($value, "/"), $cookie_options);
             }
         }
 
@@ -38,10 +33,8 @@
             die();
         }
 
-
         $page_noindex = true;
         require_once "misc/header.php";
-        $opts = load_opts();
 ?>
 
     <title>ProxySearch - <?php printtext("settings_title");?></title>
@@ -54,46 +47,6 @@
 
                 <section class="flex flex-col gap-4">
                     <h2 class="text-lg font-semibold"><?php printtext("settings_search_settings");?></h2>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <label class="flex flex-col gap-1 text-sm">
-                            <span class="font-medium text-zinc-600 dark:text-zinc-300"><?php printtext("settings_preferred_engine");?></span>
-                            <select name="engine" class="rounded-lg border border-zinc-300 bg-white px-3 py-2 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/40 dark:border-zinc-700 dark:bg-zinc-800">
-                            <?php
-                               require_once "engines/text/text.php";
-                               $engines = get_engines();
-                               $options = "<option value=\"\" " . (!isset($opts->engine) ? "selected" : "") . ">auto</option>";
-                               foreach ($engines as $engine) {
-                                   $selected = $opts->engine == $engine ? "selected" : "";
-                                   $options .= "<option value=\"$engine\" $selected>$engine</option>";
-                               }
-                               echo $options;
-                            ?>
-                            </select>
-                        </label>
-
-                        <label class="flex flex-col gap-1 text-sm">
-                            <span class="font-medium text-zinc-600 dark:text-zinc-300"><?php printtext("settings_number_of_results");?></span>
-                            <input type="number" name="number_of_results" value="<?php echo htmlspecialchars($opts->number_of_results ?? "10") ?>"
-                                   class="rounded-lg border border-zinc-300 bg-white px-3 py-2 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/40 dark:border-zinc-700 dark:bg-zinc-800">
-                        </label>
-
-                        <label class="flex flex-col gap-1 text-sm sm:col-span-2">
-                            <span class="font-medium text-zinc-600 dark:text-zinc-300"><?php printtext("settings_language");?></span>
-                            <select name="language" class="rounded-lg border border-zinc-300 bg-white px-3 py-2 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/40 dark:border-zinc-700 dark:bg-zinc-800">
-                            <?php
-                               $languages = json_decode(file_get_contents("static/misc/languages.json"), true);
-                               $options = "<option value=\"\" " . (!isset($opts->language) ? "selected" : "") . ">Any</option>";
-                               foreach ($languages as $lang_code => $language) {
-                                   $name = $language["name"];
-                                   $selected = $opts->language == $lang_code ? "selected" : "";
-                                   $options .= "<option value=\"$lang_code\" $selected>$name</option>";
-                               }
-                               echo $options;
-                            ?>
-                            </select>
-                        </label>
-                    </div>
 
                     <label class="flex items-center gap-2 text-sm">
                         <input type="checkbox" name="disable_special" <?php echo $opts->disable_special ? "checked" : ""; ?>

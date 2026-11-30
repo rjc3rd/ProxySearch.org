@@ -9,40 +9,34 @@ return array(
     "settings_link" => "Settings",
     "api_link" => "API",
 
-    "site_description" => "A Privacy Respecting Proxy Meta Search Engine.",
-    "meta_title" => "ProxySearch — Private Meta Search Engine, No Tracking",
-    "meta_description" => "ProxySearch is a privacy-respecting meta search engine — results from DuckDuckGo, Bing, and Yahoo without tracking, logging, or ads. No JavaScript required.",
+    "site_description" => "A privacy-respecting proxy search engine.",
+    "meta_title" => "ProxySearch: Private Search Without Tracking",
+    "meta_description" => "ProxySearch is a privacy-respecting search engine that shows Bing's results without tracking or ads. It works without JavaScript.",
     "active_development_notice" => "Actively maintained (last verified: %s)",
 
     "category_general" => "General",
     "category_torrents" => "Torrents",
-    "category_tor" => "Tor",
     "category_maps" => "Maps",
 
-    "feature_disabled" => "The host has disabled this feature :C",
+    "feature_disabled" => "This feature is turned off on this site.",
 
     "settings_title" => "Settings",
-    "settings_theme" => "Theme",
-    "settings_special_warning" => "This checkbox will persist until the 'Reset' button is clicked or your cookies are cleared.",
-    "settings_special_disabled" => "Disable special queries (e.g.: currency conversion)",
+    "settings_special_warning" => "When this is on, results appear without the boxes for Wikipedia, weather, currency conversion and definitions. Your choice is kept until you click Reset or clear your cookies.",
+    "settings_special_disabled" => "Hide instant answers",
 
-    "settings_frontends" => "Privacy friendly frontends",
-    "settings_frontends_description" => "For an example if you want to view Reddit without getting spied on, click on \"Redlib\", find the site that is most suitable for you then paste it in (correct format: https://example.com)",
-    "settings_frontends_disable" => "Disable frontends",
+    "settings_frontends" => "Privacy-friendly front ends",
+    "settings_frontends_description" => "A front end shows a site such as Reddit or Imgur without that site's tracking. Click a project's name to see its list of public servers, then paste the address of one here (for example, https://example.com). Result links to that site will then open through it.",
+    "settings_frontends_disable" => "Turn off front ends",
 
     "settings_search_settings" => "Search settings",
-    "settings_language" => "Language",
-    "settings_preferred_engine" => "Preferred Engine",
-
-    "settings_number_of_results" => "Number of results per page",
 
     "settings_save" => "Save",
     "settings_reset" => "Reset",
 
-    "failure_empty" => "No results found. Please try different keywords!",
+    "failure_empty" => "No results were found. Try different words.",
     "result_no_description" => "No description was provided for this site.",
 
-    "api_unavailable" => "This ProxySearch API is unavailable at the moment"
+    "api_unavailable" => "The ProxySearch API is turned off on this site."
 );
 
 ?>

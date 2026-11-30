@@ -151,19 +151,6 @@
             echo "<p class=\"mb-4 text-sm text-zinc-500 dark:text-zinc-400\">Fetched the results in $end_time seconds$source</p>";
         }
 
-    function print_next_page_button($text, $page, $query, $type) {
-        echo "<form class=\"inline\" action=\"search.php\" target=\"_top\" method=\"get\" autocomplete=\"off\">";
-        echo "<input type=\"hidden\" name=\"p\" value=\"" . $page . "\" />";
-        echo "<input type=\"hidden\" name=\"q\" value=\"$query\" />";
-        echo "<input type=\"hidden\" name=\"t\" value=\"$type\" />";
-        echo "<button type=\"submit\" class=\"min-w-9 rounded-lg px-2 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800\">$text</button>";
-        echo "</form>";
-    }
-
-    function copy_cookies($curl) {
-        if (array_key_exists("HTTP_COOKIE", $_SERVER))
-            curl_setopt( $curl, CURLOPT_COOKIE, $_SERVER['HTTP_COOKIE'] );
-    }
 
     
     function get_country_emote($code) {

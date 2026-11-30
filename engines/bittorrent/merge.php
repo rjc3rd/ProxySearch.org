@@ -6,19 +6,12 @@
 
             require_once "engines/bittorrent/thepiratebay.php";
             require_once "engines/bittorrent/rutor.php";
-            require_once "engines/bittorrent/yts.php";
-            require_once "engines/bittorrent/torrentgalaxy.php";
-            require_once "engines/bittorrent/1337x.php";
-            require_once "engines/bittorrent/sukebei.php";
+            require_once "engines/bittorrent/nyaa.php";
 
             $this->requests = array(
                 new PirateBayRequest($opts, $mh),
-                new _1337xRequest($opts, $mh),
                 new NyaaRequest($opts, $mh),
                 new RutorRequest($opts, $mh),
-                new SukebeiRequest($opts, $mh),
-                new TorrentGalaxyRequest($opts, $mh),
-                new YTSRequest($opts, $mh),
             );
         }
 

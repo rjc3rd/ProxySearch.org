@@ -22,7 +22,6 @@
         <form class="flex min-h-screen flex-col items-center justify-center gap-4 px-4 pb-24 text-center" action="search.php" method="get" autocomplete="off">
                 <img class="w-28 invert sm:w-36 dark:invert-0" src="anonymous.svg" alt="ProxySearch"/>
                 <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">ProxySearch</h1>
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">Bing, DuckDuckGo, Yahoo</p>
 
                 <input class="w-full max-w-md rounded-full border border-zinc-300 bg-white px-5 py-3 text-base shadow-sm outline-none placeholder:text-zinc-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/40 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-500"
                        type="text" name="q" autofocus/>

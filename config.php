@@ -1,32 +1,15 @@
 <?php
 return (object) array(
-
-    // Default language profile to be used on the website
+    // Language of the Wikipedia box above results
     "language" => "en",
-
-    "preferred_engines" => array(
-        "text" => "auto" // auto will automatically balance between all scrapers
-        // "text" => "auto"  // auto is recommended
-        // "text" => "duckduckgo"
-        // "text" => "bing"
-        // "text" => "yahoo"
-    ),
-
-    // Number of results to be shown on results page
-    "number_of_results" => "20",
 
     "disable_bittorrent_search" => false,
     "bittorrent_trackers" => "&tr=http://nyaa.tracker.wf:7777/announce&tr=udp://open.stealth.si:80/announce&tr=udp://tracker.opentrackr.org:1337/announce&tr=udp://exodus.desync.com:6969/announce&tr=udp://tracker.torrent.eu.org:451/announce",
 
-    "disable_hidden_service_search" => false,
-
-    // how long in minutes to put google/other instances on cooldown if they aren't responding
-    "request_cooldown" => "30",
-
     // how long in minutes to store results for in the cache
     "cache_time" => "20",
 
-    // Disable requests to /api.php - HIGHLY recommended to keep this at false, this is what allows LibreY to still show results when Google/DuckDuckGo blocks the requests.
+    // Set to true to turn off the JSON API at /api.php.
     "disable_api" => false,
 
     // whether to show where the result is from on the results page
@@ -40,7 +23,7 @@ return (object) array(
     "frontends" => array(
         "rimgo" => array(
             "instance_url" => "",
-            "project_url" => "https://codeberg.org/video-prize-ranch/rimgo#instances",
+            "project_url" => "https://codeberg.org/rimgo/rimgo#instances",
             "original_name" => "Imgur",
             "original_url" => "imgur.com"
         ),
@@ -91,12 +74,6 @@ return (object) array(
             "project_url" => "https://github.com/httpjamesm/AnonymousOverflow#clearnet-instances",
             "original_name" => "StackOverflow",
             "original_url" => "stackoverflow.com"
-        ),
-        "suds" => array(
-            "instance_url" => "",
-            "project_url" => "https://git.vern.cc/cobra/Suds/src/branch/main/instances.json",
-            "original_name" => "Snopes",
-            "original_url" => "snopes.com"
         ),
         "biblioreads" => array(
             "instance_url" => "",

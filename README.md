@@ -1,17 +1,21 @@
 # ProxySearch
 
-> **This project has ended.** The website at proxysearch.org was taken offline on November 30, 2026,
-> and the code is no longer maintained. It stays here for reference under its license.
+> **This project has ended.** ProxySearch has been running since 2022, and over those years the
+> search engines it relied on stopped answering it one by one, until Bing was the only one left that
+> would return any results at all. On November 30, 2026, testing showed that even Bing's answers had
+> become useless: it often responded to a whole question by returning pages about just one of its
+> words, while the same search in an ordinary browser gave good results. I believe this is most
+> likely deliberate on Bing's part. Since Bing was the last chance to keep a working proxy search
+> engine, I have decided to end the project. The website at proxysearch.org has been taken offline,
+> the code is no longer maintained, and it stays here for reference under its license.
 
 ## Why it ended
 
-By late 2026, every search engine that ProxySearch could ask except Bing refused its requests. Bing
-kept answering, but often not usefully: for a question such as "why have my chickens stopped laying
-eggs", it returned pages about only one of the words (for example, dictionary entries for "why"),
-while the same question typed into Bing in an ordinary browser gave good, relevant results. The
-difference followed the way the requests were made, not the address they came from, so moving the
-site to another server would not have helped. A search page that gives useless answers to everyday
-questions is not worth running, so the site was shut down.
+One everyday question shows the problem. Asked through ProxySearch, "why have my chickens stopped
+laying eggs" returned dictionary entries for the word "why". Typed into Bing in an ordinary browser,
+the same question returned pages about chickens and egg laying.
+The difference followed the way the requests were made, not the address they came from, so moving
+the site to another server would not have helped.
 
 ## What it was
 
